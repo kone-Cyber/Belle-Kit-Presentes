@@ -34,16 +34,71 @@
     header {
       background: linear-gradient(135deg, var(--roxo), var(--roxo-escuro));
       color: white;
-      padding: 24px;
+      padding: 20px 24px;
       border-radius: 16px;
       margin-bottom: 16px;
-      text-align: center;
+      text-align: left;
       box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
     }
 
     header h1 {
       margin-bottom: 6px;
       font-size: 30px;
+    }
+
+    .logo-header {
+      width: 82px;
+      height: 82px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 3px solid rgba(255,255,255,0.75);
+      background: white;
+    }
+
+    .logo-login {
+      width: 132px;
+      height: 132px;
+      object-fit: cover;
+      border-radius: 50%;
+      margin: 0 auto 4px;
+      display: block;
+      border: 3px solid var(--roxo-claro);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    }
+
+    .dashboard-topo {
+      background: white;
+      border: 1px solid var(--borda);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.07);
+    }
+
+    .dashboard-topo h2 {
+      margin-bottom: 4px;
+    }
+
+    .dashboard-topo p {
+      color: #666;
+    }
+
+    .logo-dashboard {
+      width: 72px;
+      height: 72px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 2px solid var(--roxo-claro);
+      background: white;
+      flex-shrink: 0;
     }
 
     .abas {
@@ -372,15 +427,34 @@
 
     @media (max-width: 700px) {
       body { padding: 10px; }
-      header { padding: 18px; }
+      header { padding: 18px; text-align: center; }
       header h1 { font-size: 24px; }
+      .logo-header { width: 70px; height: 70px; }
+      .dashboard-topo { flex-direction: column; text-align: center; }
+      .logo-dashboard { width: 90px; height: 90px; }
       .barra-linha { grid-template-columns: 1fr; }
     }
   </style>
+  <script>
+    function procurarLogo(img) {
+      const opcoes = ['./Logo.jpeg', './Logo.jpg', './logo.jpeg', './logo.jpg', './Logo.png', './logo.png'];
+      const tentativaAtual = Number(img.dataset.tentativaLogo || 0);
+      const proximaTentativa = tentativaAtual + 1;
+
+      if (proximaTentativa >= opcoes.length) {
+        img.style.display = 'none';
+        return;
+      }
+
+      img.dataset.tentativaLogo = proximaTentativa;
+      img.src = opcoes[proximaTentativa];
+    }
+  </script>
 </head>
 <body class="bloqueado">
   <section id="loginScreen" class="login-screen">
     <form class="login-card" onsubmit="entrarSistema(event)">
+      <img src="./Logo.jpeg" alt="Logo Belle Kit Presentes" class="logo-login" onerror="procurarLogo(this)" />
       <h1>Belle Kit Presentes</h1>
       <p>Controle de estoque e financeiro</p>
 
@@ -399,8 +473,11 @@
     </form>
   </section>
   <header>
-    <h1>Belle Kit Presentes</h1>
-    <p>Controle prático de estoque, movimentações e financeiro</p>
+    <img src="./Logo.jpeg" alt="Logo Belle Kit Presentes" class="logo-header" onerror="procurarLogo(this)" />
+    <div>
+      <h1>Belle Kit Presentes</h1>
+      <p>Controle prático de estoque, movimentações e financeiro</p>
+    </div>
   </header>
 
   <nav class="abas">
@@ -413,6 +490,14 @@
   </nav>
 
   <section id="dashboard" class="secao ativa">
+    <div class="dashboard-topo">
+      <img src="./Logo.jpeg" alt="Logo Belle Kit Presentes" class="logo-dashboard" onerror="procurarLogo(this)" />
+      <div>
+        <h2>Dashboard Belle Kit Presentes</h2>
+        <p>Visão rápida do estoque e dos produtos que precisam de atenção.</p>
+      </div>
+    </div>
+
     <div id="alertaEstoque" class="alerta-box"></div>
 
     <section class="resumo">
