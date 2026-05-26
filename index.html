@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Controle de Estoque - Belle Kit Presentes</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    :root {
+      --roxo: #8b5e83;
+      --roxo-escuro: #5f3d59;
+      --roxo-claro: #f0e6ee;
+      --verde: #2f855a;
+      --azul: #3182ce;
+      --amarelo: #d69e2e;
+      --vermelho: #c53030;
+      --cinza: #555;
+      --fundo: #f6f3f0;
+      --borda: #e8e1e6;
+    }
+
+    body {
+      background: var(--fundo);
+      color: #333;
+      padding: 18px;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--roxo), var(--roxo-escuro));
+      color: white;
+      padding: 24px;
+      border-radius: 16px;
+      margin-bottom: 16px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    }
+
+    header h1 {
+      margin-bottom: 6px;
+      font-size: 30px;
+    }
+
+    .abas {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .aba {
+      background: white;
+      color: var(--roxo-escuro);
+      border: 1px solid var(--borda);
+      padding: 10px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .aba.ativa {
+      background: var(--roxo);
+      color: white;
+    }
+
+    .secao {
+      display: none;
+    }
+
+    .secao.ativa {
+      display: block;
+    }
+
+    .resumo {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .card, form, .painel, .tabela-box, .filtros, .grafico-card {
+      background: white;
+      border: 1px solid var(--borda);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.07);
+    }
+
+    .card h3 {
+      color: var(--roxo);
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    .card small {
+      display: block;
+      margin-top: 5px;
+      color: #666;
+    }
+
+    h2 {
+      color: var(--roxo);
+      margin-bottom: 14px;
+      font-size: 21px;
+    }
+
+    .grid-duplo {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .container {
+      display: grid;
+      gap: 16px;
+    }
+
+    .form-grid, .filtros, .movimentacao-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: bold;
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 9px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 14px;
+      background: white;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 64px;
+    }
+
+    button {
+      border: none;
+      padding: 9px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      opacity: 0.88;
+      transform: translateY(-1px);
+    }
+
+    .btn-principal { background: var(--roxo); color: white; }
+    .btn-venda { background: var(--verde); color: white; }
+    .btn-repor { background: var(--azul); color: white; }
+    .btn-editar { background: var(--amarelo); color: white; }
+    .btn-excluir { background: var(--vermelho); color: white; }
+    .btn-limpar { background: var(--cinza); color: white; }
+    .btn-secundario { background: var(--roxo-claro); color: var(--roxo-escuro); }
+
+    .rodape-acoes {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .tabela-box {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 950px;
+    }
+
+    th, td {
+      padding: 10px;
+      border-bottom: 1px solid #eee;
+      text-align: left;
+      vertical-align: middle;
+      font-size: 14px;
+    }
+
+    th {
+      background: var(--roxo-claro);
+      color: var(--roxo-escuro);
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    tbody tr:hover {
+      background: #faf7f9;
+    }
+
+    .foto-produto, .sem-foto {
+      width: 60px;
+      height: 60px;
+      border-radius: 10px;
+      border: 1px solid #ddd;
+    }
+
+    .foto-produto {
+      object-fit: cover;
+      background: #eee;
+    }
+
+    .sem-foto {
+      background: #eee;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #777;
+      font-size: 11px;
+      text-align: center;
+    }
+
+    .acoes {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .baixo { color: var(--vermelho); font-weight: bold; }
+    .ok { color: var(--verde); font-weight: bold; }
+    .esgotado { color: #777; font-weight: bold; }
+    .positivo { color: var(--verde); font-weight: bold; }
+    .negativo { color: var(--vermelho); font-weight: bold; }
+
+    .alerta-box {
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      color: #7c2d12;
+      padding: 12px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .lista-analise {
+      display: grid;
+      gap: 8px;
+    }
+
+    .item-analise {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px;
+      border-radius: 10px;
+      background: #faf7f9;
+      border: 1px solid var(--borda);
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: bold;
+      background: var(--roxo-claro);
+      color: var(--roxo-escuro);
+    }
+
+    .grafico {
+      width: 100%;
+      min-height: 230px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .barra-linha {
+      display: grid;
+      grid-template-columns: 150px 1fr 95px;
+      gap: 8px;
+      align-items: center;
+      font-size: 13px;
+    }
+
+    .barra-fundo {
+      height: 20px;
+      background: #eee;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .barra {
+      height: 100%;
+      background: var(--roxo);
+      border-radius: 999px;
+    }
+
+    .barra.verde { background: var(--verde); }
+    .barra.azul { background: var(--azul); }
+
+    .login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 380px;
+      display: grid;
+      gap: 14px;
+      text-align: left;
+    }
+
+    .login-card h1 {
+      color: var(--roxo);
+      text-align: center;
+      margin-bottom: 0;
+    }
+
+    .login-card p {
+      text-align: center;
+      color: #666;
+      margin-bottom: 8px;
+    }
+
+    .login-card button {
+      width: 100%;
+      margin-top: 4px;
+    }
+
+    #loginMensagem {
+      min-height: 18px;
+      text-align: center;
+      color: var(--vermelho);
+      font-weight: bold;
+    }
+
+    body.bloqueado > header,
+    body.bloqueado > nav,
+    body.bloqueado > section:not(#loginScreen) {
+      display: none !important;
+    }
+
+    body:not(.bloqueado) #loginScreen {
+      display: none !important;
+    }
+
+    @media (max-width: 900px) {
+      .grid-duplo {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 700px) {
+      body { padding: 10px; }
+      header { padding: 18px; }
+      header h1 { font-size: 24px; }
+      .barra-linha { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body class="bloqueado">
+  <section id="loginScreen" class="login-screen">
+    <form class="login-card" onsubmit="entrarSistema(event)">
+      <h1>Belle Kit Presentes</h1>
+      <p>Controle de estoque e financeiro</p>
+
+      <div>
+        <label for="loginUsuario">Usuário</label>
+        <input type="text" id="loginUsuario" autocomplete="username" placeholder="Digite seu usuário" required />
+      </div>
+
+      <div>
+        <label for="loginSenha">Senha</label>
+        <input type="password" id="loginSenha" autocomplete="current-password" placeholder="Digite sua senha" required />
+      </div>
+
+      <button type="submit" class="btn-principal">Entrar</button>
+      <small id="loginMensagem"></small>
+    </form>
+  </section>
+  <header>
+    <h1>Belle Kit Presentes</h1>
+    <p>Controle prático de estoque, movimentações e financeiro</p>
+  </header>
+
+  <nav class="abas">
+    <button class="aba ativa" onclick="abrirAba('dashboard', this)">Dashboard</button>
+    <button class="aba" onclick="abrirAba('produtos', this)">Produtos</button>
+    <button class="aba" onclick="abrirAba('movimentacoes', this)">Movimentações</button>
+    <button class="aba" onclick="abrirAba('financeiro', this)">Financeiro</button>
+    <button class="aba" onclick="abrirAba('relatorios', this)">Relatórios</button>
+    <button class="aba" onclick="sairSistema()">Sair</button>
+  </nav>
+
+  <section id="dashboard" class="secao ativa">
+    <div id="alertaEstoque" class="alerta-box"></div>
+
+    <section class="resumo">
+      <div class="card">
+        <h3>Produtos cadastrados</h3>
+        <p id="totalProdutos">0</p>
+        <small>Itens diferentes no sistema</small>
+      </div>
+      <div class="card">
+        <h3>Unidades em estoque</h3>
+        <p id="totalUnidades">0</p>
+        <small>Soma de todas as quantidades</small>
+      </div>
+      <div class="card">
+        <h3>Estoque baixo</h3>
+        <p id="totalBaixo">0</p>
+        <small>Produtos abaixo do mínimo</small>
+      </div>
+      <div class="card">
+        <h3>Produtos esgotados</h3>
+        <p id="totalEsgotados">0</p>
+        <small>Itens com quantidade zero</small>
+      </div>
+    </section>
+
+    <section class="painel">
+      <h2>Resumo operacional por categoria</h2>
+      <div id="resumoCategorias" class="lista-analise"></div>
+    </section>
+  </section>
+
+  <section id="produtos" class="secao">
+    <main class="container">
+      <form id="formProduto">
+        <h2 id="tituloFormulario">Cadastrar produto</h2>
+        <input type="hidden" id="produtoId" />
+
+        <div class="form-grid">
+          <div>
+            <label for="codigo">Código / SKU</label>
+            <input type="text" id="codigo" placeholder="Ex: BK001" />
+          </div>
+
+          <div>
+            <label for="nome">Nome do produto</label>
+            <input type="text" id="nome" required placeholder="Ex: Kit Arte da Guerra" />
+          </div>
+
+          <div>
+            <label for="categoria">Categoria</label>
+            <input type="text" id="categoria" placeholder="Ex: Livros, Kits, Canecas" />
+          </div>
+
+          <div>
+            <label for="fornecedor">Fornecedor</label>
+            <input type="text" id="fornecedor" placeholder="Ex: Distribuidora X" />
+          </div>
+
+          <div>
+            <label for="quantidade">Quantidade</label>
+            <input type="number" id="quantidade" min="0" required />
+          </div>
+
+          <div>
+            <label for="estoqueMinimoProduto">Estoque mínimo</label>
+            <input type="number" id="estoqueMinimoProduto" min="0" value="3" />
+          </div>
+
+          <div>
+            <label for="custo">Custo unitário</label>
+            <input type="number" id="custo" min="0" step="0.01" required placeholder="Ex: 80" />
+          </div>
+
+          <div>
+            <label for="preco">Preço de venda</label>
+            <input type="number" id="preco" min="0" step="0.01" required placeholder="Ex: 149" />
+          </div>
+
+          <div>
+            <label for="foto">Foto do produto</label>
+            <input type="file" id="foto" accept="image/*" />
+          </div>
+        </div>
+
+        <div style="margin-top: 10px;">
+          <label for="descricao">Descrição</label>
+          <textarea id="descricao" placeholder="Descrição curta do produto"></textarea>
+        </div>
+
+        <div class="rodape-acoes">
+          <button type="submit" class="btn-principal">Salvar produto</button>
+          <button type="button" class="btn-limpar" onclick="limparFormulario()">Limpar formulário</button>
+        </div>
+      </form>
+
+      <section class="filtros">
+        <div>
+          <label for="busca">Buscar produto</label>
+          <input type="text" id="busca" placeholder="Nome, código, categoria ou fornecedor" oninput="renderizarTabelaProdutos()" />
+        </div>
+
+        <div>
+          <label for="filtroEstoque">Filtrar estoque</label>
+          <select id="filtroEstoque" onchange="renderizarTabelaProdutos()">
+            <option value="todos">Todos</option>
+            <option value="disponivel">Disponíveis</option>
+            <option value="baixo">Estoque baixo</option>
+            <option value="esgotado">Esgotados</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="ordenacao">Ordenar por</label>
+          <select id="ordenacao" onchange="renderizarTabelaProdutos()">
+            <option value="nome">Nome</option>
+            <option value="quantidadeMaior">Maior quantidade</option>
+            <option value="quantidadeMenor">Menor quantidade</option>
+            <option value="valorMaior">Maior valor em estoque</option>
+            <option value="lucroMaior">Maior lucro unitário</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="tabela-box">
+        <h2>Produtos em estoque</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Foto</th>
+              <th>Código</th>
+              <th>Produto</th>
+              <th>Categoria</th>
+              <th>Qtd.</th>
+              <th>Mín.</th>
+              <th>Custo</th>
+              <th>Venda</th>
+              <th>Lucro un.</th>
+              <th>Status</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaProdutos"></tbody>
+        </table>
+      </section>
+    </main>
+  </section>
+
+  <section id="movimentacoes" class="secao">
+    <section class="painel">
+      <h2>Registrar movimentação</h2>
+      <div class="movimentacao-form">
+        <div>
+          <label for="movProduto">Produto</label>
+          <select id="movProduto"></select>
+        </div>
+        <div>
+          <label for="movTipo">Tipo</label>
+          <select id="movTipo">
+            <option value="venda">Venda</option>
+            <option value="entrada">Entrada / Reposição</option>
+            <option value="ajuste_positivo">Ajuste positivo</option>
+            <option value="ajuste_negativo">Ajuste negativo</option>
+          </select>
+        </div>
+        <div>
+          <label for="movQuantidade">Quantidade</label>
+          <input type="number" id="movQuantidade" min="1" value="1" />
+        </div>
+        <div>
+          <label for="movObservacao">Observação</label>
+          <input type="text" id="movObservacao" placeholder="Ex: venda balcão, compra fornecedor" />
+        </div>
+        <button class="btn-principal" onclick="registrarMovimentacaoManual()">Registrar</button>
+      </div>
+    </section>
+
+    <section class="tabela-box" style="margin-top: 16px;">
+      <h2>Histórico de movimentações</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Produto</th>
+            <th>Tipo</th>
+            <th>Qtd.</th>
+            <th>Valor unit.</th>
+            <th>Total</th>
+            <th>Lucro</th>
+            <th>Observação</th>
+          </tr>
+        </thead>
+        <tbody id="tabelaMovimentacoes"></tbody>
+      </table>
+      <div class="rodape-acoes">
+        <button class="btn-limpar" onclick="limparHistorico()">Limpar histórico</button>
+      </div>
+    </section>
+  </section>
+
+  <section id="financeiro" class="secao">
+    <section class="resumo">
+      <div class="card">
+        <h3>Custo investido no estoque</h3>
+        <p id="custoEstoque">R$ 0,00</p>
+        <small>Valor pago pelos produtos disponíveis</small>
+      </div>
+      <div class="card">
+        <h3>Valor de venda em estoque</h3>
+        <p id="valorEstoque">R$ 0,00</p>
+        <small>Potencial de faturamento do estoque atual</small>
+      </div>
+      <div class="card">
+        <h3>Lucro potencial em estoque</h3>
+        <p id="lucroPotencial">R$ 0,00</p>
+        <small>Venda prevista menos custo atual</small>
+      </div>
+      <div class="card">
+        <h3>Faturamento registrado</h3>
+        <p id="faturamento">R$ 0,00</p>
+        <small>Total de vendas registradas</small>
+      </div>
+      <div class="card">
+        <h3>Lucro registrado</h3>
+        <p id="lucroRegistrado">R$ 0,00</p>
+        <small>Lucro das vendas já lançadas</small>
+      </div>
+      <div class="card">
+        <h3>Margem média do estoque</h3>
+        <p id="margemMedia">0%</p>
+        <small>Com base no custo e preço de venda</small>
+      </div>
+    </section>
+
+    <div class="grid-duplo">
+      <section class="grafico-card">
+        <h2>Valor em estoque por produto</h2>
+        <div id="graficoValorEstoque" class="grafico"></div>
+      </section>
+
+      <section class="grafico-card">
+        <h2>Faturamento por produto</h2>
+        <div id="graficoFaturamentoProduto" class="grafico"></div>
+      </section>
+    </div>
+
+    <section class="tabela-box">
+      <h2>Resumo financeiro por produto</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Produto</th>
+            <th>Qtd. estoque</th>
+            <th>Custo un.</th>
+            <th>Venda un.</th>
+            <th>Valor em estoque</th>
+            <th>Lucro potencial</th>
+            <th>Qtd. vendida</th>
+            <th>Faturamento</th>
+            <th>Lucro vendido</th>
+          </tr>
+        </thead>
+        <tbody id="tabelaFinanceiraProdutos"></tbody>
+      </table>
+    </section>
+
+    <section class="tabela-box" style="margin-top: 16px;">
+      <h2>Vendas registradas</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Produto</th>
+            <th>Qtd.</th>
+            <th>Valor unit.</th>
+            <th>Total</th>
+            <th>Lucro</th>
+            <th>Observação</th>
+          </tr>
+        </thead>
+        <tbody id="tabelaVendasFinanceiro"></tbody>
+      </table>
+    </section>
+  </section>
+
+  <section id="relatorios" class="secao">
+    <section class="painel">
+      <h2>Relatórios e backup</h2>
+      <p style="margin-bottom: 12px;">Exporte relatórios, salve backup ou restaure seus dados quando necessário.</p>
+      <div class="rodape-acoes">
+        <button class="btn-principal" onclick="exportarProdutosCSV()">Exportar produtos CSV</button>
+        <button class="btn-secundario" onclick="exportarMovimentacoesCSV()">Exportar movimentações CSV</button>
+        <button class="btn-repor" onclick="exportarBackupJSON()">Exportar backup JSON</button>
+        <button class="btn-editar" onclick="document.getElementById('importarBackup').click()">Importar backup JSON</button>
+        <button class="btn-secundario" onclick="importarProdutosDaPlanilha(true)">Importar produtos da planilha</button>
+        <button class="btn-limpar" onclick="zerarFinanceiro()">Zerar financeiro</button>
+        <button class="btn-excluir" onclick="apagarTudo()">Apagar tudo</button>
+        <input type="file" id="importarBackup" accept="application/json" style="display:none" onchange="importarBackupJSON(event)" />
+      </div>
+    </section>
+  </section>
+
+  <script>
+    const USUARIO_SISTEMA = 'admin';
+    const SENHA_HASH_SHA256 = '1475fced99471a12c994707fd725c599374f006e58fbad1bcf8568ed645312ea';
+
+    function verificarSessao() {
+      if (sessionStorage.getItem('belleKitLogado') === 'sim') {
+        document.body.classList.remove('bloqueado');
+      }
+    }
+
+    async function entrarSistema(event) {
+      event.preventDefault();
+
+      const usuario = document.getElementById('loginUsuario').value.trim();
+      const senha = document.getElementById('loginSenha').value;
+      const mensagem = document.getElementById('loginMensagem');
+      const hashDigitado = await gerarHashSHA256(senha);
+
+      if (usuario === USUARIO_SISTEMA && hashDigitado === SENHA_HASH_SHA256) {
+        sessionStorage.setItem('belleKitLogado', 'sim');
+        document.body.classList.remove('bloqueado');
+        mensagem.innerText = '';
+        atualizarTudo();
+      } else {
+        mensagem.innerText = 'Usuário ou senha incorretos.';
+      }
+    }
+
+    async function gerarHashSHA256(texto) {
+      const encoder = new TextEncoder();
+      const dados = encoder.encode(texto);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', dados);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(byte => byte.toString(16).padStart(2, '0')).join('');
+    }
+
+    function sairSistema() {
+      sessionStorage.removeItem('belleKitLogado');
+      document.body.classList.add('bloqueado');
+      document.getElementById('loginSenha').value = '';
+      document.getElementById('loginMensagem').innerText = '';
+    }
+
+    const DADOS_ESTOQUE_PLANILHA = [["PROD-001","Porta semijóia","Produtos","Ashow",1,0,13.99,"com espelho"],["PROD-002","bobie goodie stitch","Produtos","Ashow",1,0,28.0,"livro"],["PROD-003","bobie godie bichinhos","Produtos","Ashow",1,0,28.0,"livro"],["PROD-004","A Arte da Gurerra","Produtos","Ashow",1,0,28.0,"livro"],["PROD-005","hello kitty sacola","Produtos","Ashow",2,0,15.9,"grande vermelha"],["PROD-006","Meias","Produtos","Ashow",1,0,28.0,"3 pares hering"],["PROD-007","Balm","Produtos","Ashow",2,0,10.0,"hp"],["PROD-008","Gloss","Produtos","Ashow",2,0,14.0,"qm disse uva"],["PROD-009","escova","Produtos","Ashow",6,0,3.33,"portátil"],["PROD-010","kit pentes","Produtos","Ashow",2,0,14.0,"cabelos ondulados"],["PROD-011","kit frascos","Produtos","Ashow",3,0,8.0,"banho com 3"],["PROD-012","kit frascos","Produtos","Ashow",2,0,14.0,"banho com + de 3"],["PROD-013","jogo de pincéis","Produtos","Ashow",1,0,13.0,"Preto"],["PROD-014","esponja make","Produtos","Ashow",1,0,12.0,"rosa"],["PROD-015","esponja make","Produtos","Ashow",1,0,12.0,"panda"],["PROD-016","presília cabelo","Produtos","Ashow",0,0,0,"flor | Preço a confirmar"],["PROD-017","Bolsa preta","Produtos","Ashow",1,0,25.74,"pequena"],["PROD-018","Ecobag","Produtos","Ashow",3,0,18.9,"flower, prof e goodvibes"],["PROD-019","esmalte","Produtos","Ashow",3,0,0.0,"vult neon rosa"],["PROD-020","esmalte","Produtos","Ashow",2,0,0.0,"vult fruittela vermelho"],["PROD-021","brilho labial","Produtos","Ashow",1,0,0.0,"vult fruittela"],["PROD-022","marmitex","Produtos","Ashow",1,0,12.0,"vidro com divisoria"],["PROD-023","livro","Produtos","Ashow",0,0,0,"origame | Preço a confirmar"],["PROD-024","pote fruta","Produtos","Ashow",0,0,0,"mickey | Preço a confirmar"],["PROD-025","livro","Produtos","Ashow",1,0,13.99,"jacaré"],["PROD-026","kit livro","Produtos","Ashow",1,0,0,"monica | Preço a confirmar"],["PROD-027","livro fisher pricee","Produtos","Ashow",1,0,31.8,"kit livro"],["PROD-028","brinquedo","Produtos","Ashow",1,0,21.9,"carangueijo"],["PROD-029","losango","Produtos","Ashow",1,0,15.99,"madeira"],["PROD-030","globo chocalho","Produtos","Ashow",0,0,0,"buba | Preço a confirmar"],["PROD-031","bola pelúcia","Produtos","Ashow",1,0,0.0,"buba"],["PROD-032","chupeta buba","Produtos","Ashow",1,0,0.0,"fruta"],["PROD-034","Pote mickey","Produtos","Ashow",3,0,0.0,"3 potes"],["PROD-035","kit barbear","Produtos","Ashow",1,0,60.0,"brinquedo"],["PROD-036","mini quebra-cabeça","Produtos","Ashow",0,0,0,"fisher-price | Preço a confirmar"],["PROD-038","cj mini gamer","Produtos","Ashow",0,0,0,"fisher-price | Preço a confirmar"],["PROD-040","album bebê","Produtos","Ashow",0,0,0,"fisher-price | Preço a confirmar"],["PROD-041","jardim madeira","Produtos","Ashow",0,0,0,"fisher-price | Preço a confirmar"],["PROD-042","livro procurar","Produtos","Ashow",0,0,0,"fisher-price | Preço a confirmar"],["PROD-043","mini coadores","Produtos","Ashow",3,0,11.09,"madeira"],["PROD-044","xícara e pires","Produtos","Ashow",2,0,10.0,"madeira de coração"],["PROD-045","touca cetim","Produtos","Ashow",12,0,4.08,"ajustável"],["PROD-046","push pop","Produtos","Ashow",1,0,12.71,"sensorial"],["PROD-047","necessaire pvc","Produtos","Ashow",5,0,8.97,"furta cor"],["PROD-048","bolsa linho","Produtos","Ashow",2,0,23.93,"média"],["PROD-049","pandeiro","Produtos","Ashow",1,0,18.0,"infantil"],["PROD-050","lousa mágica","Produtos","Ashow",1,0,13.78,"tablet"],["PROD-051","cinto feminino","Produtos","Ashow",3,0,8.3,"fivela dourada"],["PROD-052","hello kitty sacola","Produtos","Ashow",1,0,14.99,"rosa"],["PROD-053","chocalho caracol","Produtos","Ashow",1,0,50.0,"laranja"],["PROD-054","esmalte","Produtos","Ashow",0,0,0,"neon azul | Preço a confirmar"],["PROD-055","esmalte","Produtos","Ashow",0,0,0,"neon amarelo | Preço a confirmar"],["PROD-056","shampoo","Produtos","Ashow",0,0,0,"nativa | Preço a confirmar"],["PROD-057","bolsa marrom","Produtos","Ashow",0,0,0,"Preço a confirmar"],["PROD-058","livro origami","Produtos","Ashow",0,0,0,"Preço a confirmar"],["IN0001","Sacola pvc","Embalagens","Patheros Labs",10,0,6.49,"capivara"],["IN0002","sacola plastico","Embalagens","Patheros Labs",12,0,3.58,"branca"],["IN0003","Rafia","Embalagens","Patheros Labs",1,0,16.9,"1 fardo"],["IN0004","Caixa de madeira","Embalagens","Patheros Labs",10,0,5.87,"com tampa"],["IN0005","Sacola pvc","Embalagens","Patheros Labs",0,0,0,"tam grande | Preço a confirmar"],["IN0006","laço cetim","Embalagens","Patheros Labs",100,0,0.39,"nº5"],["IN0007","sacola","Embalagens","Patheros Labs",58,0,56.0,"Descr 7 | Descontinuado"],["IN0008","sacola","Embalagens","Patheros Labs",12,0,4.98,"40x30x10"],["IN0009","saquinho","Embalagens","Patheros Labs",10,0,2.1,"juta transparente"],["IN0010","mini coração","Embalagens","Patheros Labs",1,0,12.0,"tecido colorido"],["IN0011","sacola furta cor","Embalagens","Patheros Labs",20,0,5.99,"xadrez"],["IN0012","saquinhos plástico","Embalagens","Patheros Labs",100,0,0.3,"furta cor"],["IN0013","corda de luz","Embalagens","Patheros Labs",10,0,1.7,"fio de led"],["IN0014","sacola transparente","Embalagens","Patheros Labs",10,0,6.44,"furta cor"],["IN0015","cesta coração","Embalagens","Patheros Labs",10,0,2.64,"mdf"]];
+
+    const PRODUTOS_DA_PLANILHA = DADOS_ESTOQUE_PLANILHA.map(([codigo, nome, categoria, fornecedor, quantidade, estoqueMinimo, valor, descricao]) => ({
+      id: 'imp-' + String(codigo).toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+      codigo,
+      nome,
+      categoria,
+      fornecedor,
+      quantidade,
+      estoqueMinimo,
+      custo: valor,
+      preco: valor,
+      descricao,
+      foto: ''
+    }));
+
+    let produtos = JSON.parse(localStorage.getItem('produtosBelleKit')) || [];
+    let movimentacoes = JSON.parse(localStorage.getItem('movimentacoesBelleKit')) || [];
+    let faturamento = Number(localStorage.getItem('faturamentoBelleKit')) || 0;
+    let lucroTotalRegistrado = Number(localStorage.getItem('lucroBelleKit')) || 0;
+
+    produtos = produtos.map(produto => ({
+      codigo: '',
+      fornecedor: '',
+      estoqueMinimo: 3,
+      ...produto
+    }));
+
+    const moeda = new Intl.NumberFormat('pt-BR', {
+      style: 'currency',
+      currency: 'BRL'
+    });
+
+    const form = document.getElementById('formProduto');
+
+    function abrirAba(id, botao) {
+      document.querySelectorAll('.secao').forEach(secao => secao.classList.remove('ativa'));
+      document.querySelectorAll('.aba').forEach(aba => aba.classList.remove('ativa'));
+      document.getElementById(id).classList.add('ativa');
+      botao.classList.add('ativa');
+      atualizarTudo();
+    }
+
+    form.addEventListener('submit', async function(event) {
+      event.preventDefault();
+
+      const id = document.getElementById('produtoId').value;
+      const codigo = document.getElementById('codigo').value.trim();
+      const nome = document.getElementById('nome').value.trim();
+      const categoria = document.getElementById('categoria').value.trim();
+      const fornecedor = document.getElementById('fornecedor').value.trim();
+      const quantidade = Number(document.getElementById('quantidade').value);
+      const estoqueMinimo = Number(document.getElementById('estoqueMinimoProduto').value);
+      const custo = Number(document.getElementById('custo').value);
+      const preco = Number(document.getElementById('preco').value);
+      const descricao = document.getElementById('descricao').value.trim();
+      const arquivoFoto = document.getElementById('foto').files[0];
+
+      if (preco < custo) {
+        const continuar = confirm('O preço de venda está menor que o custo. Deseja salvar mesmo assim?');
+        if (!continuar) return;
+      }
+
+      let fotoBase64 = '';
+      if (arquivoFoto) fotoBase64 = await converterImagemBase64(arquivoFoto);
+
+      if (id) {
+        const index = produtos.findIndex(produto => produto.id === id);
+        if (index !== -1) {
+          produtos[index] = {
+            ...produtos[index],
+            codigo,
+            nome,
+            categoria,
+            fornecedor,
+            quantidade,
+            estoqueMinimo,
+            custo,
+            preco,
+            descricao,
+            foto: fotoBase64 || produtos[index].foto
+          };
+        }
+      } else {
+        const novoProduto = {
+          id: Date.now().toString(),
+          codigo,
+          nome,
+          categoria,
+          fornecedor,
+          quantidade,
+          estoqueMinimo,
+          custo,
+          preco,
+          descricao,
+          foto: fotoBase64
+        };
+        produtos.push(novoProduto);
+        adicionarMovimentacao(novoProduto, 'cadastro', quantidade, 0, 0, 'Cadastro inicial do produto');
+      }
+
+      salvarDados();
+      limparFormulario();
+      atualizarTudo();
+    });
+
+    function converterImagemBase64(arquivo) {
+      return new Promise((resolve, reject) => {
+        const leitor = new FileReader();
+        leitor.onload = () => resolve(leitor.result);
+        leitor.onerror = erro => reject(erro);
+        leitor.readAsDataURL(arquivo);
+      });
+    }
+
+    function salvarDados() {
+      localStorage.setItem('produtosBelleKit', JSON.stringify(produtos));
+      localStorage.setItem('movimentacoesBelleKit', JSON.stringify(movimentacoes));
+      localStorage.setItem('faturamentoBelleKit', faturamento);
+      localStorage.setItem('lucroBelleKit', lucroTotalRegistrado);
+    }
+
+    function atualizarTudo() {
+      renderizarDashboard();
+      renderizarTabelaProdutos();
+      atualizarSelectMovimentacao();
+      renderizarMovimentacoes();
+      renderizarFinanceiro();
+    }
+
+    function renderizarDashboard() {
+      const totalProdutos = produtos.length;
+      const totalUnidades = produtos.reduce((soma, produto) => soma + produto.quantidade, 0);
+      const totalBaixo = produtos.filter(produto => obterStatus(produto).tipo === 'baixo').length;
+      const totalEsgotados = produtos.filter(produto => obterStatus(produto).tipo === 'esgotado').length;
+
+      document.getElementById('totalProdutos').innerText = totalProdutos;
+      document.getElementById('totalUnidades').innerText = totalUnidades;
+      document.getElementById('totalBaixo').innerText = totalBaixo;
+      document.getElementById('totalEsgotados').innerText = totalEsgotados;
+
+      const alerta = document.getElementById('alertaEstoque');
+      const totalCriticos = totalBaixo + totalEsgotados;
+      if (totalCriticos > 0) {
+        alerta.style.display = 'block';
+        alerta.innerHTML = `<strong>Atenção:</strong> ${totalCriticos} produto(s) precisam de análise de estoque.`;
+      } else {
+        alerta.style.display = 'none';
+      }
+
+      renderizarResumoCategorias();
+    }
+
+    function renderizarResumoCategorias() {
+      const resumoCategorias = document.getElementById('resumoCategorias');
+      if (!resumoCategorias) return;
+
+      const categorias = {};
+      produtos.forEach(produto => {
+        const categoria = produto.categoria || 'Sem categoria';
+        if (!categorias[categoria]) categorias[categoria] = { produtos: 0, unidades: 0, baixo: 0, esgotados: 0 };
+        categorias[categoria].produtos += 1;
+        categorias[categoria].unidades += produto.quantidade;
+        if (obterStatus(produto).tipo === 'baixo') categorias[categoria].baixo += 1;
+        if (obterStatus(produto).tipo === 'esgotado') categorias[categoria].esgotados += 1;
+      });
+
+      const categoriasOrdenadas = Object.entries(categorias).sort((a, b) => b[1].unidades - a[1].unidades);
+      resumoCategorias.innerHTML = categoriasOrdenadas.length ? '' : '<p>Nenhuma categoria cadastrada.</p>';
+
+      categoriasOrdenadas.forEach(([categoria, dados]) => {
+        const div = document.createElement('div');
+        div.className = 'item-analise';
+        div.innerHTML = `
+          <div>
+            <strong>${categoria}</strong><br>
+            <small>${dados.produtos} produto(s) | ${dados.unidades} unidade(s)</small>
+          </div>
+          <div>
+            <span class="tag">Baixo: ${dados.baixo}</span>
+            <span class="tag">Esgotado: ${dados.esgotados}</span>
+          </div>
+        `;
+        resumoCategorias.appendChild(div);
+      });
+    }
+
+    function renderizarTabelaProdutos() {
+      const tabela = document.getElementById('tabelaProdutos');
+      if (!tabela) return;
+
+      const busca = document.getElementById('busca')?.value.toLowerCase() || '';
+      const filtro = document.getElementById('filtroEstoque')?.value || 'todos';
+      const ordenacao = document.getElementById('ordenacao')?.value || 'nome';
+
+      let produtosFiltrados = produtos.filter(produto => {
+        const textoBusca = `${produto.nome} ${produto.codigo} ${produto.categoria} ${produto.fornecedor}`.toLowerCase();
+        const status = obterStatus(produto).tipo;
+        const correspondeBusca = textoBusca.includes(busca);
+        let correspondeFiltro = true;
+
+        if (filtro === 'disponivel') correspondeFiltro = status === 'disponivel';
+        if (filtro === 'baixo') correspondeFiltro = status === 'baixo';
+        if (filtro === 'esgotado') correspondeFiltro = status === 'esgotado';
+
+        return correspondeBusca && correspondeFiltro;
+      });
+
+      produtosFiltrados.sort((a, b) => {
+        if (ordenacao === 'quantidadeMaior') return b.quantidade - a.quantidade;
+        if (ordenacao === 'quantidadeMenor') return a.quantidade - b.quantidade;
+        if (ordenacao === 'valorMaior') return (b.quantidade * b.preco) - (a.quantidade * a.preco);
+        if (ordenacao === 'lucroMaior') return (b.preco - b.custo) - (a.preco - a.custo);
+        return a.nome.localeCompare(b.nome);
+      });
+
+      tabela.innerHTML = '';
+
+      if (produtosFiltrados.length === 0) {
+        tabela.innerHTML = `<tr><td colspan="11">Nenhum produto encontrado.</td></tr>`;
+        return;
+      }
+
+      produtosFiltrados.forEach(produto => {
+        const lucroUnitario = produto.preco - produto.custo;
+        const status = obterStatus(produto);
+        const linha = document.createElement('tr');
+
+        linha.innerHTML = `
+          <td>${produto.foto ? `<img src="${produto.foto}" class="foto-produto" alt="${produto.nome}">` : '<div class="sem-foto">Sem foto</div>'}</td>
+          <td>${produto.codigo || '-'}</td>
+          <td><strong>${produto.nome}</strong><br><small>${produto.descricao || ''}</small><br><small>${produto.fornecedor ? 'Fornecedor: ' + produto.fornecedor : ''}</small></td>
+          <td>${produto.categoria || '-'}</td>
+          <td>${produto.quantidade}</td>
+          <td>${produto.estoqueMinimo}</td>
+          <td>${moeda.format(produto.custo)}</td>
+          <td>${moeda.format(produto.preco)}</td>
+          <td class="${lucroUnitario >= 0 ? 'positivo' : 'negativo'}">${moeda.format(lucroUnitario)}</td>
+          <td class="${status.classe}">${status.texto}</td>
+          <td>
+            <div class="acoes">
+              <button class="btn-venda" onclick="registrarVendaRapida('${produto.id}')">Vender</button>
+              <button class="btn-repor" onclick="reporEstoqueRapido('${produto.id}')">Repor</button>
+              <button class="btn-editar" onclick="editarProduto('${produto.id}')">Editar</button>
+              <button class="btn-excluir" onclick="excluirProduto('${produto.id}')">Excluir</button>
+            </div>
+          </td>
+        `;
+        tabela.appendChild(linha);
+      });
+    }
+
+    function obterStatus(produto) {
+      if (produto.quantidade === 0) return { texto: 'Esgotado', classe: 'esgotado', tipo: 'esgotado' };
+      if (produto.quantidade <= produto.estoqueMinimo) return { texto: 'Estoque baixo', classe: 'baixo', tipo: 'baixo' };
+      return { texto: 'Disponível', classe: 'ok', tipo: 'disponivel' };
+    }
+
+    function registrarVendaRapida(id) {
+      const produto = produtos.find(item => item.id === id);
+      if (!produto) return;
+      if (produto.quantidade <= 0) {
+        alert('Produto esgotado. Não é possível registrar venda.');
+        return;
+      }
+      const quantidade = Number(prompt(`Quantas unidades de "${produto.nome}" foram vendidas?`, '1'));
+      if (!quantidade || quantidade <= 0) return;
+      registrarMovimentacao(produto, 'venda', quantidade, 'Venda rápida registrada pela tabela');
+    }
+
+    function reporEstoqueRapido(id) {
+      const produto = produtos.find(item => item.id === id);
+      if (!produto) return;
+      const quantidade = Number(prompt(`Quantas unidades deseja adicionar ao estoque de "${produto.nome}"?`, '1'));
+      if (!quantidade || quantidade <= 0) return;
+      registrarMovimentacao(produto, 'entrada', quantidade, 'Reposição rápida registrada pela tabela');
+    }
+
+    function registrarMovimentacaoManual() {
+      const produtoId = document.getElementById('movProduto').value;
+      const tipo = document.getElementById('movTipo').value;
+      const quantidade = Number(document.getElementById('movQuantidade').value);
+      const observacao = document.getElementById('movObservacao').value.trim();
+      const produto = produtos.find(item => item.id === produtoId);
+
+      if (!produto) {
+        alert('Cadastre um produto antes de registrar movimentações.');
+        return;
+      }
+      if (!quantidade || quantidade <= 0) {
+        alert('Informe uma quantidade válida.');
+        return;
+      }
+
+      registrarMovimentacao(produto, tipo, quantidade, observacao);
+      document.getElementById('movQuantidade').value = 1;
+      document.getElementById('movObservacao').value = '';
+    }
+
+    function registrarMovimentacao(produto, tipo, quantidade, observacao = '') {
+      if ((tipo === 'venda' || tipo === 'ajuste_negativo') && quantidade > produto.quantidade) {
+        alert('Quantidade maior que o estoque disponível.');
+        return;
+      }
+
+      let valorTotal = 0;
+      let lucro = 0;
+
+      if (tipo === 'venda') {
+        produto.quantidade -= quantidade;
+        valorTotal = produto.preco * quantidade;
+        lucro = (produto.preco - produto.custo) * quantidade;
+        faturamento += valorTotal;
+        lucroTotalRegistrado += lucro;
+      }
+
+      if (tipo === 'entrada' || tipo === 'ajuste_positivo') produto.quantidade += quantidade;
+      if (tipo === 'ajuste_negativo') produto.quantidade -= quantidade;
+
+      adicionarMovimentacao(produto, tipo, quantidade, valorTotal, lucro, observacao);
+      salvarDados();
+      atualizarTudo();
+    }
+
+    function adicionarMovimentacao(produto, tipo, quantidade, valorTotal, lucro, observacao) {
+      movimentacoes.unshift({
+        id: Date.now().toString() + Math.random().toString(16).slice(2),
+        data: new Date().toLocaleString('pt-BR'),
+        produtoId: produto.id,
+        produtoNome: produto.nome,
+        tipo,
+        quantidade,
+        precoUnitario: produto.preco,
+        custoUnitario: produto.custo,
+        valorTotal,
+        lucro,
+        observacao
+      });
+    }
+
+    function editarProduto(id) {
+      const produto = produtos.find(item => item.id === id);
+      if (!produto) return;
+
+      document.getElementById('produtoId').value = produto.id;
+      document.getElementById('codigo').value = produto.codigo || '';
+      document.getElementById('nome').value = produto.nome;
+      document.getElementById('categoria').value = produto.categoria;
+      document.getElementById('fornecedor').value = produto.fornecedor || '';
+      document.getElementById('quantidade').value = produto.quantidade;
+      document.getElementById('estoqueMinimoProduto').value = produto.estoqueMinimo;
+      document.getElementById('custo').value = produto.custo;
+      document.getElementById('preco').value = produto.preco;
+      document.getElementById('descricao').value = produto.descricao;
+      document.getElementById('tituloFormulario').innerText = 'Editar produto';
+
+      abrirAbaPorId('produtos');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function abrirAbaPorId(id) {
+      document.querySelectorAll('.secao').forEach(secao => secao.classList.remove('ativa'));
+      document.querySelectorAll('.aba').forEach(aba => aba.classList.remove('ativa'));
+      document.getElementById(id).classList.add('ativa');
+      const botoes = Array.from(document.querySelectorAll('.aba'));
+      const botao = botoes.find(b => b.textContent.toLowerCase().includes(id));
+      if (botao) botao.classList.add('ativa');
+    }
+
+    function excluirProduto(id) {
+      const confirmar = confirm('Tem certeza que deseja excluir este produto? Essa ação não apaga o histórico anterior.');
+      if (!confirmar) return;
+      produtos = produtos.filter(produto => produto.id !== id);
+      salvarDados();
+      atualizarTudo();
+    }
+
+    function limparFormulario() {
+      form.reset();
+      document.getElementById('produtoId').value = '';
+      document.getElementById('estoqueMinimoProduto').value = 3;
+      document.getElementById('tituloFormulario').innerText = 'Cadastrar produto';
+    }
+
+    function atualizarSelectMovimentacao() {
+      const select = document.getElementById('movProduto');
+      if (!select) return;
+      select.innerHTML = '';
+
+      if (produtos.length === 0) {
+        select.innerHTML = '<option value="">Nenhum produto cadastrado</option>';
+        return;
+      }
+
+      produtos.forEach(produto => {
+        const option = document.createElement('option');
+        option.value = produto.id;
+        option.textContent = `${produto.nome} - estoque: ${produto.quantidade}`;
+        select.appendChild(option);
+      });
+    }
+
+    function renderizarMovimentacoes() {
+      const tabela = document.getElementById('tabelaMovimentacoes');
+      if (!tabela) return;
+      tabela.innerHTML = '';
+
+      if (movimentacoes.length === 0) {
+        tabela.innerHTML = '<tr><td colspan="8">Nenhuma movimentação registrada.</td></tr>';
+        return;
+      }
+
+      movimentacoes.slice(0, 120).forEach(mov => {
+        const linha = document.createElement('tr');
+        linha.innerHTML = `
+          <td>${mov.data}</td>
+          <td>${mov.produtoNome}</td>
+          <td>${nomeTipoMovimentacao(mov.tipo)}</td>
+          <td>${mov.quantidade}</td>
+          <td>${moeda.format(mov.precoUnitario || 0)}</td>
+          <td>${moeda.format(mov.valorTotal || 0)}</td>
+          <td class="${(mov.lucro || 0) >= 0 ? 'positivo' : 'negativo'}">${moeda.format(mov.lucro || 0)}</td>
+          <td>${mov.observacao || '-'}</td>
+        `;
+        tabela.appendChild(linha);
+      });
+    }
+
+    function renderizarFinanceiro() {
+      const valorEstoque = produtos.reduce((soma, produto) => soma + (produto.preco * produto.quantidade), 0);
+      const custoEstoque = produtos.reduce((soma, produto) => soma + (produto.custo * produto.quantidade), 0);
+      const lucroPotencial = valorEstoque - custoEstoque;
+      const margemMedia = valorEstoque > 0 ? (lucroPotencial / valorEstoque) * 100 : 0;
+
+      document.getElementById('custoEstoque').innerText = moeda.format(custoEstoque);
+      document.getElementById('valorEstoque').innerText = moeda.format(valorEstoque);
+      document.getElementById('lucroPotencial').innerText = moeda.format(lucroPotencial);
+      document.getElementById('faturamento').innerText = moeda.format(faturamento);
+      document.getElementById('lucroRegistrado').innerText = moeda.format(lucroTotalRegistrado);
+      document.getElementById('margemMedia').innerText = margemMedia.toFixed(1) + '%';
+
+      renderizarGraficosFinanceiros();
+      renderizarTabelaFinanceiraProdutos();
+      renderizarTabelaVendasFinanceiro();
+    }
+
+    function renderizarGraficosFinanceiros() {
+      criarGraficoBarras('graficoValorEstoque', produtos
+        .map(p => ({ nome: p.nome, valor: p.quantidade * p.preco, rotulo: moeda.format(p.quantidade * p.preco) }))
+        .sort((a, b) => b.valor - a.valor)
+        .slice(0, 6), 'roxo');
+
+      const resumoVendas = agruparVendasPorProduto();
+      criarGraficoBarras('graficoFaturamentoProduto', resumoVendas
+        .map(item => ({ nome: item.produtoNome, valor: item.faturamento, rotulo: moeda.format(item.faturamento) }))
+        .sort((a, b) => b.valor - a.valor)
+        .slice(0, 6), 'verde');
+    }
+
+    function criarGraficoBarras(id, dados, cor) {
+      const container = document.getElementById(id);
+      if (!container) return;
+      container.innerHTML = '';
+
+      if (dados.length === 0) {
+        container.innerHTML = '<p>Nenhum dado disponível para gerar gráfico.</p>';
+        return;
+      }
+
+      const maiorValor = Math.max(...dados.map(item => item.valor), 1);
+      dados.forEach(item => {
+        const largura = Math.max((item.valor / maiorValor) * 100, 3);
+        const linha = document.createElement('div');
+        linha.className = 'barra-linha';
+        linha.innerHTML = `
+          <div title="${item.nome}">${limitarTexto(item.nome, 22)}</div>
+          <div class="barra-fundo"><div class="barra ${cor}" style="width: ${largura}%"></div></div>
+          <div><strong>${item.rotulo}</strong></div>
+        `;
+        container.appendChild(linha);
+      });
+    }
+
+    function renderizarTabelaFinanceiraProdutos() {
+      const tabela = document.getElementById('tabelaFinanceiraProdutos');
+      if (!tabela) return;
+      tabela.innerHTML = '';
+
+      if (produtos.length === 0) {
+        tabela.innerHTML = '<tr><td colspan="9">Nenhum produto cadastrado.</td></tr>';
+        return;
+      }
+
+      const vendas = agruparVendasPorProduto();
+
+      produtos.forEach(produto => {
+        const venda = vendas.find(item => item.produtoId === produto.id) || { quantidade: 0, faturamento: 0, lucro: 0 };
+        const valorEstoque = produto.quantidade * produto.preco;
+        const lucroPotencial = (produto.preco - produto.custo) * produto.quantidade;
+
+        const linha = document.createElement('tr');
+        linha.innerHTML = `
+          <td><strong>${produto.nome}</strong></td>
+          <td>${produto.quantidade}</td>
+          <td>${moeda.format(produto.custo)}</td>
+          <td>${moeda.format(produto.preco)}</td>
+          <td>${moeda.format(valorEstoque)}</td>
+          <td class="${lucroPotencial >= 0 ? 'positivo' : 'negativo'}">${moeda.format(lucroPotencial)}</td>
+          <td>${venda.quantidade}</td>
+          <td>${moeda.format(venda.faturamento)}</td>
+          <td class="${venda.lucro >= 0 ? 'positivo' : 'negativo'}">${moeda.format(venda.lucro)}</td>
+        `;
+        tabela.appendChild(linha);
+      });
+    }
+
+    function renderizarTabelaVendasFinanceiro() {
+      const tabela = document.getElementById('tabelaVendasFinanceiro');
+      if (!tabela) return;
+      tabela.innerHTML = '';
+
+      const vendas = movimentacoes.filter(mov => mov.tipo === 'venda');
+      if (vendas.length === 0) {
+        tabela.innerHTML = '<tr><td colspan="7">Nenhuma venda registrada.</td></tr>';
+        return;
+      }
+
+      vendas.slice(0, 120).forEach(venda => {
+        const linha = document.createElement('tr');
+        linha.innerHTML = `
+          <td>${venda.data}</td>
+          <td>${venda.produtoNome}</td>
+          <td>${venda.quantidade}</td>
+          <td>${moeda.format(venda.precoUnitario || 0)}</td>
+          <td>${moeda.format(venda.valorTotal || 0)}</td>
+          <td class="${(venda.lucro || 0) >= 0 ? 'positivo' : 'negativo'}">${moeda.format(venda.lucro || 0)}</td>
+          <td>${venda.observacao || '-'}</td>
+        `;
+        tabela.appendChild(linha);
+      });
+    }
+
+    function agruparVendasPorProduto() {
+      const resumo = {};
+      movimentacoes.filter(mov => mov.tipo === 'venda').forEach(mov => {
+        if (!resumo[mov.produtoId]) {
+          resumo[mov.produtoId] = {
+            produtoId: mov.produtoId,
+            produtoNome: mov.produtoNome,
+            quantidade: 0,
+            faturamento: 0,
+            lucro: 0
+          };
+        }
+        resumo[mov.produtoId].quantidade += Number(mov.quantidade) || 0;
+        resumo[mov.produtoId].faturamento += Number(mov.valorTotal) || 0;
+        resumo[mov.produtoId].lucro += Number(mov.lucro) || 0;
+      });
+      return Object.values(resumo);
+    }
+
+    function nomeTipoMovimentacao(tipo) {
+      const nomes = {
+        venda: 'Venda',
+        entrada: 'Entrada / Reposição',
+        ajuste_positivo: 'Ajuste positivo',
+        ajuste_negativo: 'Ajuste negativo',
+        cadastro: 'Cadastro inicial'
+      };
+      return nomes[tipo] || tipo;
+    }
+
+    function limitarTexto(texto, limite) {
+      return texto && texto.length > limite ? texto.slice(0, limite - 3) + '...' : texto;
+    }
+
+    function zerarFinanceiro() {
+      const confirmar = confirm('Tem certeza que deseja zerar o faturamento e o lucro registrado? O estoque e o histórico permanecem salvos.');
+      if (!confirmar) return;
+      faturamento = 0;
+      lucroTotalRegistrado = 0;
+      salvarDados();
+      atualizarTudo();
+    }
+
+    function limparHistorico() {
+      const confirmar = confirm('Tem certeza que deseja limpar todo o histórico de movimentações?');
+      if (!confirmar) return;
+      movimentacoes = [];
+      salvarDados();
+      atualizarTudo();
+    }
+
+    function apagarTudo() {
+      const confirmar = confirm('ATENÇÃO: isso apagará produtos, histórico e financeiro. Deseja continuar?');
+      if (!confirmar) return;
+      produtos = [];
+      movimentacoes = [];
+      faturamento = 0;
+      lucroTotalRegistrado = 0;
+      salvarDados();
+      atualizarTudo();
+    }
+
+    function exportarProdutosCSV() {
+      if (produtos.length === 0) {
+        alert('Não há produtos para exportar.');
+        return;
+      }
+
+      const cabecalho = ['Codigo','Produto','Categoria','Fornecedor','Quantidade','Estoque Minimo','Custo Unitario','Preco Venda','Valor em Estoque','Lucro Unitario','Margem %'];
+      const linhas = produtos.map(produto => {
+        const lucro = produto.preco - produto.custo;
+        const margem = produto.preco > 0 ? (lucro / produto.preco) * 100 : 0;
+        return [
+          produto.codigo,
+          produto.nome,
+          produto.categoria,
+          produto.fornecedor,
+          produto.quantidade,
+          produto.estoqueMinimo,
+          produto.custo.toFixed(2),
+          produto.preco.toFixed(2),
+          (produto.quantidade * produto.preco).toFixed(2),
+          lucro.toFixed(2),
+          margem.toFixed(1)
+        ];
+      });
+      baixarCSV('relatorio_produtos_belle_kit.csv', [cabecalho, ...linhas]);
+    }
+
+    function exportarMovimentacoesCSV() {
+      if (movimentacoes.length === 0) {
+        alert('Não há movimentações para exportar.');
+        return;
+      }
+
+      const cabecalho = ['Data','Produto','Tipo','Quantidade','Valor Unitario','Total','Lucro','Observacao'];
+      const linhas = movimentacoes.map(mov => [
+        mov.data,
+        mov.produtoNome,
+        nomeTipoMovimentacao(mov.tipo),
+        mov.quantidade,
+        (mov.precoUnitario || 0).toFixed(2),
+        (mov.valorTotal || 0).toFixed(2),
+        (mov.lucro || 0).toFixed(2),
+        mov.observacao || ''
+      ]);
+      baixarCSV('relatorio_movimentacoes_belle_kit.csv', [cabecalho, ...linhas]);
+    }
+
+    function baixarCSV(nomeArquivo, linhas) {
+      const conteudoCSV = linhas
+        .map(linha => linha.map(campo => `"${String(campo ?? '').replaceAll('"', '""')}"`).join(';'))
+        .join('\n');
+
+      const blob = new Blob([conteudoCSV], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+      link.setAttribute('href', url);
+      link.setAttribute('download', nomeArquivo);
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function exportarBackupJSON() {
+      const backup = {
+        produtos,
+        movimentacoes,
+        faturamento,
+        lucroRegistrado: lucroTotalRegistrado,
+        dataBackup: new Date().toISOString()
+      };
+
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+      link.setAttribute('href', url);
+      link.setAttribute('download', 'backup_estoque_belle_kit.json');
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function importarBackupJSON(event) {
+      const arquivo = event.target.files[0];
+      if (!arquivo) return;
+
+      const leitor = new FileReader();
+      leitor.onload = function(e) {
+        try {
+          const backup = JSON.parse(e.target.result);
+          produtos = backup.produtos || [];
+          movimentacoes = backup.movimentacoes || [];
+          faturamento = Number(backup.faturamento) || 0;
+          lucroTotalRegistrado = Number(backup.lucroRegistrado) || 0;
+          salvarDados();
+          atualizarTudo();
+          alert('Backup importado com sucesso.');
+        } catch (erro) {
+          alert('Arquivo de backup inválido.');
+        }
+      };
+      leitor.readAsText(arquivo);
+    }
+
+    function importarProdutosDaPlanilha(manual = false) {
+      const chaveImportacao = 'estoqueExcelBelleKitImportado20260525';
+
+      if (!manual && localStorage.getItem(chaveImportacao) === 'sim') {
+        return;
+      }
+
+      let adicionados = 0;
+
+      PRODUTOS_DA_PLANILHA.forEach(produtoPlanilha => {
+        const existe = produtos.some(produto =>
+          produto.codigo === produtoPlanilha.codigo || produto.id === produtoPlanilha.id
+        );
+
+        if (!existe) {
+          produtos.push({ ...produtoPlanilha });
+          adicionados++;
+        }
+      });
+
+      localStorage.setItem(chaveImportacao, 'sim');
+      salvarDados();
+
+      if (manual) {
+        alert(`${adicionados} produto(s) importado(s) da planilha. Produtos já existentes não foram duplicados.`);
+      }
+    }
+
+    importarProdutosDaPlanilha(false);
+    verificarSessao();
+    atualizarTudo();
+  </script>
+</body>
+</html>
